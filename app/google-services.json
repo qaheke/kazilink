@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "660579412512",
+    "project_id": "kazilink-b216c",
+    "storage_bucket": "kazilink-b216c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660579412512:android:2a92a8cdc3739d7e99ea45",
+        "android_client_info": {
+          "package_name": "com.example.kazilink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbscAxYrbwwEHwLXmVJOiJUtm7Q7Q3Jn4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

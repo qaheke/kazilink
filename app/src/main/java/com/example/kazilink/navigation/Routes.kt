@@ -1,0 +1,17 @@
+package com.example.kazilink.navigation
+
+const val ROUTE_LOGIN ="login"
+const val ROUTE_SIGNUP ="signup"
+const val ROUTE_PROFILE ="profile"
+const val ROUTE_HOME ="home"
+const val ROUTE_FORGOT_PASSWORD ="forgot_password"
+const val ROUTE_ADD_POST ="add_post"
+const val ROUTE_EDIT_PROFILE ="edit_profile"
+const val ROUTE_SPLASH ="splash"
+const val ROUTE_JOB_DETAIL ="job_detail"
+const val ROUTE_SEARCH ="search"
+const val ROUTE_MESSAGES ="messages"
+const val ROUTE_CHAT ="chat"
+const val ROUTE_NOTIFICATIONS ="notifications"
+const val ROUTE_VIEW_APPLICATIONS ="view_applications"
+const val ROUTE_UPDATE_POST ="update_post"
