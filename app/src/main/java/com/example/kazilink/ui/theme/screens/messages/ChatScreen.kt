@@ -20,19 +20,24 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.kazilink.data.MessageViewModel
 import com.example.kazilink.models.Message
+import com.example.kazilink.models.UserModel
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -43,6 +48,7 @@ fun ChatScreen(navController: NavController, receiverId: String) {
     val messages by messageViewModel.messages.collectAsState()
     var messageText by remember { mutableStateOf("") }
     var receiverName by remember { mutableStateOf("Loading...") }
+    var receiverProfilePic by remember { mutableStateOf<String?>(null) }
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     val listState = rememberLazyListState()
 
@@ -58,10 +64,12 @@ fun ChatScreen(navController: NavController, receiverId: String) {
     LaunchedEffect(receiverId) {
         messageViewModel.listenForMessages(receiverId)
         
-        com.google.firebase.database.FirebaseDatabase.getInstance("https://kazilink-b216c-default-rtdb.firebaseio.com/")
-            .getReference("users").child(receiverId).child("firstName")
-            .get().addOnSuccessListener {
-                receiverName = it.getValue(String::class.java) ?: "Chat"
+        FirebaseDatabase.getInstance("https://kazilink-b216c-default-rtdb.firebaseio.com/")
+            .getReference("users").child(receiverId)
+            .get().addOnSuccessListener { snapshot ->
+                val user = snapshot.getValue(UserModel::class.java)
+                receiverName = user?.firstName ?: "Chat"
+                receiverProfilePic = user?.profileImageUrl
             }
     }
 
@@ -75,18 +83,47 @@ fun ChatScreen(navController: NavController, receiverId: String) {
         topBar = {
             TopAppBar(
                 title = { 
-                    Column {
-                        Text(
-                            receiverName.uppercase(), 
-                            fontWeight = FontWeight.Black, 
-                            letterSpacing = 2.sp,
-                            fontSize = 18.sp
-                        )
-                        Text(
-                            "Secure Chat", 
-                            style = MaterialTheme.typography.labelSmall,
-                            color = accentPrimary.copy(alpha = 0.6f)
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!receiverProfilePic.isNullOrEmpty()) {
+                            AsyncImage(
+                                model = receiverProfilePic,
+                                contentDescription = "Profile Picture",
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(accentSecondary.copy(alpha = 0.2f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = receiverName.take(1).uppercase(),
+                                    color = accentSecondary,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                            }
+                        }
+                        
+                        Spacer(modifier = Modifier.width(12.dp))
+                        
+                        Column {
+                            Text(
+                                receiverName.uppercase(), 
+                                fontWeight = FontWeight.Black, 
+                                letterSpacing = 2.sp,
+                                fontSize = 18.sp
+                            )
+                            Text(
+                                "Secure Chat", 
+                                style = MaterialTheme.typography.labelSmall,
+                                color = accentPrimary.copy(alpha = 0.6f)
+                            )
+                        }
                     }
                 },
                 navigationIcon = {

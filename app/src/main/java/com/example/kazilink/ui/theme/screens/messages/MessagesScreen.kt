@@ -20,13 +20,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.kazilink.data.MessageViewModel
 import com.example.kazilink.models.Message
+import com.example.kazilink.models.UserModel
 import com.example.kazilink.navigation.ROUTE_CHAT
 import com.example.kazilink.ui.theme.screens.home.BottomNavBar
 import com.google.firebase.auth.FirebaseAuth
@@ -144,6 +147,7 @@ fun ChatPartnerItem(partnerId: String, lastMsg: Message, onClick: () -> Unit, on
     val cardBg = MaterialTheme.colorScheme.surface
 
     var partnerName by remember { mutableStateOf("Loading...") }
+    var profileImageUrl by remember { mutableStateOf<String?>(null) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     if (showDeleteDialog) {
@@ -169,9 +173,11 @@ fun ChatPartnerItem(partnerId: String, lastMsg: Message, onClick: () -> Unit, on
 
     LaunchedEffect(partnerId) {
         FirebaseDatabase.getInstance("https://kazilink-b216c-default-rtdb.firebaseio.com/")
-            .getReference("users").child(partnerId).child("firstName")
-            .get().addOnSuccessListener {
-                partnerName = it.getValue(String::class.java) ?: "User"
+            .getReference("users").child(partnerId)
+            .get().addOnSuccessListener { snapshot ->
+                val user = snapshot.getValue(UserModel::class.java)
+                partnerName = user?.firstName ?: "User"
+                profileImageUrl = user?.profileImageUrl
             }
     }
 
@@ -191,17 +197,28 @@ fun ChatPartnerItem(partnerId: String, lastMsg: Message, onClick: () -> Unit, on
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .background(accentSecondary.copy(alpha = 0.2f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = partnerName.take(1).uppercase(),
-                    color = accentSecondary,
-                    fontWeight = FontWeight.Bold
+            if (!profileImageUrl.isNullOrEmpty()) {
+                AsyncImage(
+                    model = profileImageUrl,
+                    contentDescription = "Profile Picture",
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
                 )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .background(accentSecondary.copy(alpha = 0.2f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = partnerName.take(1).uppercase(),
+                        color = accentSecondary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
